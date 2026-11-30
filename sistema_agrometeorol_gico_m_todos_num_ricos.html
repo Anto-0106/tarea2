@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agrometeorología · Métodos Numéricos</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2521;--mute:#5d6b63;--line:#dfe4de;--accent:#1b7f4b;--warn:#b45309}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342a;color:#fff;padding:18px 0}
+header h1{margin:0;font-size:20px;font-weight:650}
+header p{margin:2px 0 0;color:#b9d3c6;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 8px}
+button,select,input{font:inherit}
+button{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.on{background:#e7f4ec;border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+.status{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);padding-bottom:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:#aab3ad;flex:none}
+.dot.live{background:#22c55e;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.tab{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;min-width:170px;text-align:left}
+.tab small{display:block;color:var(--mute);font-size:12px}
+.tab b{font-size:18px}
+.tab.active{border-color:var(--c);box-shadow:inset 0 -4px 0 var(--c)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.panel label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.panel input[type=number]{width:90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 2px;font-size:17px}
+.card .sub{color:var(--mute);font-size:13px;margin:0 0 8px}
+.info{font-size:14px;margin:8px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f3f5f2;border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin:6px 0}
+canvas{width:100%;height:290px;display:block;margin:8px 0}
+.tw{overflow:auto;max-height:270px;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:4px 8px;text-align:right;border-bottom:1px solid #eef1ed;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#f3f5f2}
+th:first-child,td:first-child{text-align:left}
+.note{font-size:12.5px;color:var(--warn);margin-top:6px}
+.empty{padding:36px 14px;text-align:center;color:var(--mute)}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.kpi{background:#f3f5f2;border-radius:8px;padding:6px 12px;font-size:12.5px;color:var(--mute)}
+.kpi b{display:block;font-size:16px;color:var(--ink)}
+footer{color:var(--mute);font-size:12px;padding:6px 0 30px}
+.spacer{flex:1}
+.cap{font-size:12px;color:var(--mute);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+details.adv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:12px}
+details.adv summary{cursor:pointer;color:var(--mute);font-size:13px}
+.advrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:10px 0 4px}
+.advrow label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.advrow small{font-size:11px;color:#8a968f;max-width:210px}
+.advrow input[type=number]{width:90px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 22px;text-align:center;margin:10px 0 16px}
+.hero h2{margin:0 0 4px;font-size:22px}
+.hero p{margin:4px 0 16px;color:var(--mute)}
+.starts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.start{width:260px;text-align:left;padding:16px;border-radius:12px;border:1.5px solid var(--line);background:#fbfcfa}
+.start:hover{border-color:var(--accent);background:#f1f8f3}
+.start b{display:block;font-size:16px;margin-bottom:4px}
+.start span{color:var(--mute);font-size:13px}
+.hero .fmt{font-size:12.5px;margin:16px 0 0}
+.mtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.mt{border-radius:99px;padding:6px 14px}
+.mtabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.navb{padding:6px 12px;border-radius:99px;font-size:16px;line-height:1}
+.plain{margin:2px 0 8px;font-size:14px}
+@media(max-width:640px){.tab{min-width:46%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Sistema Agrometeorológico · Análisis con Métodos Numéricos</h1>
+    <p>Lectura automática de CSV, una vista por sensor. Lagrange, Newton, splines cúbicos, derivación, Euler, Runge-Kutta 4 e integración.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <button class="primary" id="btnAutoUrl" title="Lee y actualiza automáticamente el CSV desde la URL configurada">Auto-leer CSV (URL)</button>
+    <button id="btnFile" title="Abre un archivo .csv con tus mediciones">Cargar CSV</button>
+    <input type="file" id="file" accept=".csv,.txt" hidden>
+    <button id="btnDemo" title="Datos simulados que se actualizan solos">Modo demo</button>
+    <button id="btnFreeze" hidden title="Detiene el refresco de los gráficos para explicarlos; los datos siguen llegando">Pausar vista</button>
+    <span class="spacer"></span>
+    <button id="btnDl" title="Guarda todas las mediciones en un archivo CSV">Descargar CSV</button>
+    <button id="btnClear" title="Borra los datos de la página">Limpiar</button>
+  </div>
+  <details class="adv" open>
+    <summary>Fuente automática de datos CSV por URL</summary>
+    <div class="advrow">
+      <label>URL del CSV generado automáticamente
+        <input type="text" id="url" value="datos.csv" placeholder="https://…/datos.csv o datos.csv" size="34">
+        <small>Se lee sin caché; al cambiar el CSV se actualizan los métodos.</small></label>
+      <label>Revisar cada (s)
+        <input type="number" id="urlSec" value="5" min="1" max="3600"></label>
+      <button id="btnUrl">Leer ahora</button>
+    </div>
+  </details>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Esperando datos del CSV…</span></div>
+
+  <div id="empty">
+    <div class="hero">
+      <h2>¿Cómo quieres empezar?</h2>
+      <p>El CSV actualizado se carga automáticamente y aplica todos los métodos numéricos a cada sensor.</p>
+      <div class="starts">
+        <button class="start" id="bigAutoUrl"><b>1 · CSV automático (URL)</b><span>Conecta la lectura continua de tu archivo CSV y actualiza los cálculos al cambiar.</span></button>
+        <button class="start" id="bigFile"><b>2 · Tengo un CSV</b><span>Sube el archivo con tus mediciones (también puedes arrastrarlo a esta ventana).</span></button>
+        <button class="start" id="bigExample"><b>3 · Ver un ejemplo</b><span>Carga 12 mediciones de muestra para ver cómo funciona todo.</span></button>
+      </div>
+      <p class="fmt">Formato del CSV: <code>n,humedad_suelo_pct,luz_lux,temp_c,humedad_aire_pct</code>. La primera columna es el valor en x y cada columna siguiente es una variable en y.</p>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="cap">1 · Elige el sensor</div>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="cap">2 · Elige el método</div>
+    <div class="mtabs" id="mtabs">
+      <button data-m="prev" class="navb" title="Método anterior (tecla ←)">‹</button>
+      <button data-m="datos" class="mt">Datos</button>
+      <button data-m="lagrange" class="mt">Lagrange</button>
+      <button data-m="newton" class="mt">Newton</button>
+      <button data-m="spline" class="mt">Splines cúbicos</button>
+      <button data-m="deriv" class="mt">Derivación</button>
+      <button data-m="euler" class="mt">Euler y RK4</button>
+      <button data-m="integral" class="mt">Integración</button>
+      <button data-m="todos" class="mt" title="Muestra todos los métodos uno debajo de otro">Ver todos</button>
+      <button data-m="next" class="navb" title="Método siguiente (tecla →)">›</button>
+    </div>
+
+    <details class="adv">
+      <summary>Ajustes de los métodos (opcional, los valores por defecto ya funcionan)</summary>
+      <div class="advrow">
+        <label>Puntos para Lagrange y Newton
+          <input type="number" id="nPoly" value="8" min="3" max="15">
+          <small>Usa las últimas N mediciones. Pocos puntos = polinomio más estable.</small></label>
+        <label>Puntos para los demás métodos
+          <input type="number" id="nWin" value="30" min="3" max="500">
+          <small>Spline, derivación, Euler/RK4 e integral usan las últimas M mediciones.</small></label>
+        <label>Punto a estimar (x*)
+          <input type="text" id="xstar" placeholder="auto" style="width:90px">
+          <small>Vacío = punto medio del último intervalo.</small></label>
+        <label>Ecuación para Euler y RK4
+          <select id="odemodel">
+            <option value="lin">Ajuste y′ = a + b·y (relajación)</option>
+            <option value="spl">y′ = S′(x) (pendiente del spline)</option>
+          </select>
+          <small>Elige qué ecuación diferencial se resuelve.</small></label>
+        <label>Subpasos por intervalo (m)
+          <input type="number" id="sub" value="4" min="1" max="50">
+          <small>Más subpasos = paso h más pequeño = menos error.</small></label>
+      </div>
+    </details>
+
+    <section class="card" id="sec-datos">
+      <h2>Datos medidos</h2><p class="sub" id="s-datos"></p>
+      <div class="kpis" id="i-datos"></div>
+      <canvas id="c-datos"></canvas>
+      <div class="tw" id="tw-datos"><div id="t-datos"></div></div>
+      <div class="note" id="n-datos"></div>
+    </section>
+
+    <section class="card" id="sec-lagrange">
+      <h2>Interpolación de Lagrange</h2>
+      <p class="sub">P(x) = Σ yᵢ·Lᵢ(x), con Lᵢ(x) = Π (x − xⱼ)/(xᵢ − xⱼ), j ≠ i. Se usa la variable t = x − x₀ para que los coeficientes sean estables.</p>
+      <div class="info" id="i-lagrange"></div>
+      <canvas id="c-lagrange"></canvas>
+      <div class="tw" id="tw-lagrange"><div id="t-lagrange"></div></div>
+      <div class="note" id="n-lagrange"></div>
+    </section>
+
+    <section class="card" id="sec-newton">
+      <h2>Diferencias divididas de Newton</h2>
+      <p class="sub">P(x) = f[x₀] + f[x₀,x₁](x − x₀) + f[x₀,x₁,x₂](x − x₀)(x − x₁) + …</p>
+      <div class="info" id="i-newton"></div>
+      <canvas id="c-newton"></canvas>
+      <div class="tw" id="tw-newton"><div id="t-newton"></div></div>
+      <div class="note" id="n-newton"></div>
+    </section>
+
+    <section class="card" id="sec-spline">
+      <h2>Splines cúbicos naturales</h2>
+      <p class="sub">En cada intervalo: Sⱼ(x) = aⱼ + bⱼ(x − xⱼ) + cⱼ(x − xⱼ)² + dⱼ(x − xⱼ)³, con S″ = 0 en los extremos.</p>
+      <div class="info" id="i-spline"></div>
+      <canvas id="c-spline"></canvas>
+      <div class="tw" id="tw-spline"><div id="t-spline"></div></div>
+      <div class="note" id="n-spline"></div>
+    </section>
+
+    <section class="card" id="sec-deriv">
+      <h2>Derivación numérica</h2>
+      <p class="sub">Adelante: (yᵢ₊₁ − yᵢ)/h · Atrás: (yᵢ − yᵢ₋₁)/h · Central: (yᵢ₊₁ − yᵢ₋₁)/(2h) · Segunda derivada central: (yᵢ₊₁ − 2yᵢ + yᵢ₋₁)/h²</p>
+      <div class="info" id="i-deriv"></div>
+      <canvas id="c-deriv"></canvas>
+      <div class="tw" id="tw-deriv"><div id="t-deriv"></div></div>
+      <div class="note" id="n-deriv"></div>
+    </section>
+
+    <section class="card" id="sec-euler">
+      <h2>Método de Euler y Runge-Kutta 4</h2>
+      <p class="sub">Euler: yₖ₊₁ = yₖ + h·f(xₖ, yₖ) · RK4: yₖ₊₁ = yₖ + h/6·(k₁ + 2k₂ + 2k₃ + k₄)</p>
+      <div class="info" id="i-euler"></div>
+      <canvas id="c-euler"></canvas>
+      <div class="tw" id="tw-euler"><div id="t-euler"></div></div>
+      <div class="note" id="n-euler"></div>
+    </section>
+
+    <section class="card" id="sec-integral">
+      <h2>Integración numérica</h2>
+      <p class="sub">Área bajo la curva ∫ y dx entre la primera y la última medición de la ventana.</p>
+      <div class="info" id="i-integral"></div>
+      <canvas id="c-integral"></canvas>
+      <div class="tw" id="tw-integral"><div id="t-integral"></div></div>
+      <div class="note" id="n-integral"></div>
+    </section>
+  </div>
+  <footer>Atajos: ← → cambian de método · ↑ ↓ cambian de sensor. Pasa el cursor sobre una gráfica para ver el valor exacto.</footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/*==NUM_START==*/
+const Num = (() => {
+  function lagrangeEval(t, y, v) {
+    const n = t.length; let s = 0;
+    for (let i = 0; i < n; i++) {
+      let L = 1;
+      for (let j = 0; j < n; j++) if (j !== i) L *= (v - t[j]) / (t[i] - t[j]);
+      s += y[i] * L;
+    }
+    return s;
+  }
+  function lagrangeMonomial(t, y) {
+    const n = t.length, coef = new Array(n).fill(0), info = [];
+    for (let i = 0; i < n; i++) {
+      let poly = [1], den = 1;
+      for (let j = 0; j < n; j++) {
+        if (j === i) continue;
+        den *= (t[i] - t[j]);
+        const q = new Array(poly.length + 1).fill(0);
+        for (let k = 0; k < poly.length; k++) { q[k + 1] += poly[k]; q[k] -= poly[k] * t[j]; }
+        poly = q;
+      }
+      const w = y[i] / den;
+      info.push({ den, w });
+      for (let k = 0; k < n; k++) coef[k] += w * poly[k];
+    }
+    return { coef, info };
+  }
+  function dividedDifferences(t, y) {
+    const n = t.length, T = [y.slice()];
+    for (let k = 1; k < n; k++) {
+      const prev = T[k - 1], row = [];
+      for (let i = 0; i < n - k; i++) row.push((prev[i + 1] - prev[i]) / (t[i + k] - t[i]));
+      T.push(row);
+    }
+    return T;
+  }
+  function newtonEval(t, c, v) {
+    let r = c[c.length - 1];
+    for (let k = c.length - 2; k >= 0; k--) r = r * (v - t[k]) + c[k];
+    return r;
+  }
+  function newtonToMonomial(t, c) {
+    const n = c.length; let p = [c[n - 1]];
+    for (let k = n - 2; k >= 0; k--) {
+      const q = new Array(p.length + 1).fill(0);
+      for (let i = 0; i < p.length; i++) { q[i + 1] += p[i]; q[i] -= p[i] * t[k]; }
+      q[0] += c[k]; p = q;
+    }
+    return p;
+  }
+  function makeSpline(x, y) {
+    const n = x.length - 1;
+    const h = [], a = y.slice(), b = new Array(n), c = new Array(n + 1).fill(0), d = new Array(n);
+    for (let i = 0; i < n; i++) h[i] = x[i + 1] - x[i];
+    const l = new Array(n + 1), mu = new Array(n + 1), z = new Array(n + 1);
+    l[0] = 1; mu[0] = 0; z[0] = 0;
+    for (let i = 1; i < n; i++) {
+      const al = 3 / h[i] * (a[i + 1] - a[i]) - 3 / h[i - 1] * (a[i] - a[i - 1]);
+      l[i] = 2 * (x[i + 1] - x[i - 1]) - h[i - 1] * mu[i - 1];
+      mu[i] = h[i] / l[i];
+      z[i] = (al - h[i - 1] * z[i - 1]) / l[i];
+    }
+    l[n] = 1; z[n] = 0; c[n] = 0;
+    for (let j = n - 1; j >= 0; j--) {
+      c[j] = z[j] - mu[j] * c[j + 1];
+      b[j] = (a[j + 1] - a[j]) / h[j] - h[j] * (c[j + 1] + 2 * c[j]) / 3;
+      d[j] = (c[j + 1] - c[j]) / (3 * h[j]);
+    }
+    const seg = v => {
+      if (v <= x[0]) return 0;
+      if (v >= x[n]) return n - 1;
+      let lo = 0, hi = n - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (x[m] <= v) lo = m; else hi = m - 1; }
+      return lo;
+    };
+    const ev = v => { const j = seg(v), t = v - x[j]; return a[j] + t * (b[j] + t * (c[j] + t * d[j])); };
+    const dv = v => { const j = seg(v), t = v - x[j]; return b[j] + t * (2 * c[j] + 3 * t * d[j]); };
+    const segInt = (j, t) => t * (a[j] + t * (b[j] / 2 + t * (c[j] / 3 + t * d[j] / 4)));
+    const cum = [0];
+    for (let j = 0; j < n; j++) cum.push(cum[j] + segInt(j, h[j]));
+    const integral = v => { const j = seg(v); return cum[j] + segInt(j, v - x[j]); };
+    return { x, a: a.slice(0, n), b, c: c.slice(0, n), d, n, h, eval: ev, deriv: dv, cum, integral };
+  }
+  function derivTable(x, y) {
+    const n = x.length, fw = [], bw = [], ce = [], d2 = [];
+    for (let i = 0; i < n; i++) {
+      fw.push(i < n - 1 ? (y[i + 1] - y[i]) / (x[i + 1] - x[i]) : null);
+      bw.push(i > 0 ? (y[i] - y[i - 1]) / (x[i] - x[i - 1]) : null);
+      if (i > 0 && i < n - 1) {
+        ce.push((y[i + 1] - y[i - 1]) / (x[i + 1] - x[i - 1]));
+        const h1 = x[i] - x[i - 1], h2 = x[i + 1] - x[i];
+        d2.push(2 * ((y[i + 1] - y[i]) / h2 - (y[i] - y[i - 1]) / h1) / (h1 + h2));
+      } else { ce.push(null); d2.push(null); }
+    }
+    return { fw, bw, ce, d2 };
+  }
+  function derivNodes(x, y) {
+    const t = derivTable(x, y), n = x.length;
+    const d = t.ce.map((c, i) => c !== null ? c : (t.fw[i] !== null ? t.fw[i] : t.bw[i]));
+    if (n >= 3) {
+      const h1 = x[1] - x[0], h2 = x[2] - x[1];
+      d[0] = -(2 * h1 + h2) / (h1 * (h1 + h2)) * y[0] + (h1 + h2) / (h1 * h2) * y[1] - h1 / (h2 * (h1 + h2)) * y[2];
+      const g1 = x[n - 2] - x[n - 3], g2 = x[n - 1] - x[n - 2];
+      d[n - 1] = g2 / (g1 * (g1 + g2)) * y[n - 3] - (g1 + g2) / (g1 * g2) * y[n - 2] + (g1 + 2 * g2) / (g2 * (g1 + g2)) * y[n - 1];
+    }
+    return d;
+  }
+  function fitLinearODE(x, y) {
+    const d = derivNodes(x, y), n = y.length;
+    let sy = 0, sd = 0, syy = 0, syd = 0;
+    for (let i = 0; i < n; i++) { sy += y[i]; sd += d[i]; syy += y[i] * y[i]; syd += y[i] * d[i]; }
+    const den = n * syy - sy * sy;
+    let b = 0, a = sd / n;
+    if (Math.abs(den) > 1e-12 * Math.max(1, n * syy)) { b = (n * syd - sy * sd) / den; a = (sd - b * sy) / n; }
+    return { a, b };
+  }
+  function odeSolve(f, x, y0, m) {
+    const n = x.length, X = [x[0]], E = [y0], R = [y0], nodeIdx = [0];
+    let ye = y0, yr = y0;
+    for (let i = 0; i < n - 1; i++) {
+      const h = (x[i + 1] - x[i]) / m;
+      for (let k = 0; k < m; k++) {
+        const xc = x[i] + k * h;
+        ye = ye + h * f(xc, ye);
+        const k1 = f(xc, yr), k2 = f(xc + h / 2, yr + h * k1 / 2), k3 = f(xc + h / 2, yr + h * k2 / 2), k4 = f(xc + h, yr + h * k3);
+        yr = yr + h * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+        X.push(xc + h); E.push(ye); R.push(yr);
+      }
+      nodeIdx.push(X.length - 1);
+    }
+    return { X, E, R, nodeIdx };
+  }
+  function trapz(x, y) {
+    let s = 0;
+    for (let i = 0; i < x.length - 1; i++) s += (x[i + 1] - x[i]) * (y[i] + y[i + 1]) / 2;
+    return s;
+  }
+  function simpson13(y, h) {
+    const n = y.length - 1; let s = y[0] + y[n];
+    for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * y[i];
+    return h / 3 * s;
+  }
+  function simpson38(y, h) {
+    const n = y.length - 1; let s = y[0] + y[n];
+    for (let i = 1; i < n; i++) s += (i % 3 === 0 ? 2 : 3) * y[i];
+    return 3 * h / 8 * s;
+  }
+  function simpsonComposite(y, h) {
+    const n = y.length - 1;
+    if (n < 1) return 0;
+    if (n === 1) return h / 2 * (y[0] + y[1]);
+    if (n % 2 === 0) return simpson13(y, h);
+    if (n === 3) return simpson38(y, h);
+    return simpson13(y.slice(0, n - 2), h) + simpson38(y.slice(n - 3), h);
+  }
+  function uniformize(x, y, sp) {
+    const n = x.length, h = (x[n - 1] - x[0]) / (n - 1);
+    let uni = true;
+    for (let i = 0; i < n - 1; i++) if (Math.abs(x[i + 1] - x[i] - h) > 1e-9 * Math.max(1, Math.abs(h))) uni = false;
+    if (uni) return { x, y, h, resampled: false };
+    const xs = [], ys = [];
+    for (let i = 0; i < n; i++) { const xi = x[0] + i * h; xs.push(xi); ys.push(sp.eval(xi)); }
+    return { x: xs, y: ys, h, resampled: true };
+  }
+  return { lagrangeEval, lagrangeMonomial, dividedDifferences, newtonEval, newtonToMonomial, makeSpline,
+           derivTable, derivNodes, fitLinearODE, odeSolve, trapz, simpson13, simpson38, simpsonComposite, uniformize };
+})();
+/*==NUM_END==*/
+
+/* ---------- utilidades ---------- */
+const E = id => document.getElementById(id);
+const COLORS = ['#1b7f4b', '#d98200', '#c0392b', '#2563eb', '#7c3aed', '#0891b2'];
+const fmt = (v, d = 4) => {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(3);
+  return v.toFixed(d);
+};
+const num5 = v => {
+  const s = Number(v.toPrecision(5));
+  return (Math.abs(s) >= 1e6 || (Math.abs(s) < 1e-4 && s !== 0)) ? s.toExponential(3) : String(s);
+};
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = n => String(n).split('').map(c => SUP[+c]).join('');
+function polyStr(c, v) {
+  let out = '';
+  for (let i = 0; i < c.length; i++) {
+    const ci = c[i];
+    if (ci === 0 || !isFinite(ci)) continue;
+    const mag = num5(Math.abs(ci));
+    const term = i === 0 ? mag : (i === 1 ? mag + '·' + v : mag + '·' + v + sup(i));
+    out += out === '' ? (ci < 0 ? '−' : '') + term : (ci < 0 ? ' − ' : ' + ') + term;
+  }
+  return out || '0';
+}
+function pretty(name) {
+  let s = String(name).trim().replace(/_pct$/i, ' (%)').replace(/_lux$/i, ' (lux)').replace(/_c$/i, ' (°C)').replace(/_/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function tbl(headers, rows) {
+  return '<table><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+}
+
+/* ---------- gráficas en canvas ---------- */
+function niceTicks(a, b, n) {
+  const span = b - a, raw = span / (n || 6), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p, t = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + 1e-9 * step; v += step) t.push(+v.toPrecision(12));
+  return { t, step };
+}
+function drawChart(cv, cfg) {
+  cv._cfg = cfg;
+  attachHover(cv);
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const L = 62, R = 14, T = 34, B = 40, pw = W - L - R, ph = H - T - B;
+  const fit = cfg.series.filter(s => s.fit), rs = fit.length ? fit : cfg.series;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const s of cfg.series) for (let i = 0; i < s.x.length; i++) if (isFinite(s.x[i])) { x0 = Math.min(x0, s.x[i]); x1 = Math.max(x1, s.x[i]); }
+  for (const s of rs) for (let i = 0; i < s.y.length; i++) if (isFinite(s.y[i])) { y0 = Math.min(y0, s.y[i]); y1 = Math.max(y1, s.y[i]); }
+  if (!isFinite(x0) || !isFinite(y0)) return;
+  if (x0 === x1) { x0 -= 1; x1 += 1; }
+  if (y0 === y1) { y0 -= 1; y1 += 1; }
+  const padY = (y1 - y0) * (fit.length ? 0.3 : 0.08);
+  y0 -= padY; y1 += padY;
+  const px = v => L + (v - x0) / (x1 - x0) * pw, py = v => T + ph - (v - y0) / (y1 - y0) * ph;
+  cv._map = { px, py };
+  g.font = '12px system-ui, sans-serif';
+  g.lineWidth = 1; g.strokeStyle = '#e6ebe6'; g.fillStyle = '#5d6b63';
+  const yt = niceTicks(y0, y1, 5), xt = niceTicks(x0, x1, 8);
+  const ydec = Math.min(6, Math.max(0, Math.ceil(-Math.log10(yt.step)))), xdec = Math.min(6, Math.max(0, Math.ceil(-Math.log10(xt.step))));
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of yt.t) { const yy = py(v); g.beginPath(); g.moveTo(L, yy); g.lineTo(L + pw, yy); g.stroke(); g.fillText(v.toFixed(ydec), L - 6, yy); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const v of xt.t) { const xx = px(v); g.beginPath(); g.moveTo(xx, T); g.lineTo(xx, T + ph); g.stroke(); g.fillText(v.toFixed(xdec), xx, T + ph + 6); }
+  g.strokeStyle = '#9aa69f'; g.strokeRect(L, T, pw, ph);
+  g.fillStyle = '#5d6b63'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText(cfg.xlabel || 'Variable independiente (x)', L + pw / 2, H - 6);
+  g.save(); g.translate(14, T + ph / 2); g.rotate(-Math.PI / 2); g.fillText(cfg.ylabel || '', 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  for (const s of cfg.series) {
+    const mode = s.mode || 'line';
+    if (mode === 'line' || mode === 'both') {
+      g.beginPath(); g.strokeStyle = s.color; g.lineWidth = s.width || 2; g.setLineDash(s.dash ? [6, 4] : []);
+      let started = false;
+      for (let i = 0; i < s.x.length; i++) {
+        if (!isFinite(s.y[i])) { started = false; continue; }
+        const X = px(s.x[i]), Y = py(s.y[i]);
+        if (!started) { g.moveTo(X, Y); started = true; } else g.lineTo(X, Y);
+      }
+      g.stroke(); g.setLineDash([]);
+    }
+    if (mode === 'pts' || mode === 'both') {
+      g.fillStyle = s.color;
+      for (let i = 0; i < s.x.length; i++) {
+        if (!isFinite(s.y[i])) continue;
+        g.beginPath(); g.arc(px(s.x[i]), py(s.y[i]), s.r || 3.5, 0, 6.2832); g.fill();
+      }
+    }
+  }
+  g.restore();
+  let lx = L;
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  for (const s of cfg.series) {
+    if (!s.name) continue;
+    g.fillStyle = s.color; g.fillRect(lx, 10, 14, 4);
+    g.fillStyle = '#1d2521'; g.fillText(s.name, lx + 19, 13);
+    lx += 19 + g.measureText(s.name).width + 16;
+  }
+  if (cfg.marks) for (const m of cfg.marks) {
+    if (!isFinite(m.x) || !isFinite(m.y)) continue;
+    const X = px(m.x), Y = py(m.y);
+    if (X < L || X > L + pw || Y < T || Y > T + ph) continue;
+    g.strokeStyle = m.color || '#111'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, 7, 0, 6.2832); g.stroke();
+  }
+  if (cv._hov) {
+    const { s, i } = cv._hov, X = px(s.x[i]), Y = py(s.y[i]);
+    g.fillStyle = '#111'; g.beginPath(); g.arc(X, Y, 5, 0, 6.2832); g.fill();
+    const txt = (s.name ? s.name + ': ' : '') + 'x = ' + fmt(s.x[i], 3) + ', y = ' + fmt(s.y[i], 4);
+    const w = g.measureText(txt).width + 14;
+    let bx = X + 10; if (bx + w > W - 4) bx = X - w - 10;
+    let by = Y - 30; if (by < 2) by = Y + 12;
+    g.fillStyle = 'rgba(20,52,42,.94)'; g.fillRect(bx, by, w, 22);
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, bx + 7, by + 11);
+  }
+}
+function attachHover(cv) {
+  if (cv._h) return; cv._h = true;
+  cv.addEventListener('mousemove', e => {
+    const m = cv._map, cfg = cv._cfg; if (!m || !cfg) return;
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bd = 1200;
+    for (const s of cfg.series) {
+      if (s.nohover) continue;
+      for (let i = 0; i < s.x.length; i++) {
+        if (!isFinite(s.y[i])) continue;
+        const dx = m.px(s.x[i]) - mx, dy = m.py(s.y[i]) - my, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = { s, i }; }
+      }
+    }
+    cv._hov = best; drawChart(cv, cfg);
+  });
+  cv.addEventListener('mouseleave', () => { cv._hov = null; if (cv._cfg) drawChart(cv, cv._cfg); });
+}
+function dense(f, a, b, n) {
+  const xs = [], ys = [];
+  for (let i = 0; i <= n; i++) { const v = a + (b - a) * i / n; xs.push(v); ys.push(f(v)); }
+  return { x: xs, y: ys };
+}
+
+/* ---------- estado y datos ---------- */
+const S = {
+  rawNames: [], names: [], xs: [], ys: [], layout: null, active: 0, mode: 'none',
+  timer: null, pending: false, lastUpdate: null, _key: '', lastCsvRaw: '', frozen: false, method: 'datos'
+};
+const X_NAMES = ['n', 'x', 'medicion', 'muestra', 'indice', 'id', 'num', 'numero', 'nro'];
+const SKIP_RE = /(time|tiempo|fecha|hora|date|stamp|marca)/;
+const norm = s => String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const parseNum = t => { const s = String(t).trim().replace(',', '.'); return s === '' ? NaN : Number(s); };
+
+function layoutFromHeader(tokens) {
+  let xIdx = -1; const serIdx = [], names = [];
+  tokens.forEach((t, j) => {
+    const nm = norm(t);
+    if (xIdx < 0 && X_NAMES.indexOf(nm) >= 0) xIdx = j;
+    else if (SKIP_RE.test(nm)) { /* ignorar fecha/hora */ }
+    else { serIdx.push(j); names.push(String(t).trim()); }
+  });
+  return { k: tokens.length, xIdx, serIdx, names };
+}
+function layoutNoHeader(k) {
+  if (k === 2) return { k, xIdx: 0, serIdx: [1], names: ['Valor'] };
+  const serIdx = [], names = [];
+  for (let j = 0; j < k; j++) { serIdx.push(j); names.push('Serie ' + (j + 1)); }
+  return { k, xIdx: -1, serIdx, names };
+}
+function resetData(layout) {
+  S.layout = layout; S.rawNames = layout.names.slice(); S.names = layout.names.slice();
+  S.xs = []; S.ys = layout.names.map(() => []);
+  if (S.active >= S.names.length) S.active = 0;
+}
+function ingestRow(nums) {
+  const L = S.layout; if (!L) return;
+  const x = L.xIdx >= 0 ? nums[L.xIdx] : S.xs.length + 1;
+  if (!isFinite(x)) return;
+  S.xs.push(x);
+  L.serIdx.forEach((j, i) => S.ys[i].push(nums[j]));
+}
+function detectDelim(line) { return (line.split(';').length > line.split(',').length) ? ';' : ','; }
+function parseCSVText(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length);
+  if (!lines.length) return false;
+  const d = detectDelim(lines[0]);
+  const first = lines[0].split(d);
+  const isHeader = first.some(t => isNaN(parseNum(t)));
+  const layout = isHeader ? layoutFromHeader(first) : layoutNoHeader(first.length);
+  if (!layout.serIdx.length) return false;
+  resetData(layout);
+  for (let i = isHeader ? 1 : 0; i < lines.length; i++) {
+    const tk = lines[i].split(d);
+    if (tk.length !== layout.k) continue;
+    ingestRow(tk.map(parseNum));
+  }
+  const keep = S.ys.map(a => a.some(isFinite));
+  if (keep.some(k => !k)) {
+    S.names = S.names.filter((_, i) => keep[i]); S.rawNames = S.rawNames.filter((_, i) => keep[i]); S.ys = S.ys.filter((_, i) => keep[i]);
+    S.layout.names = S.rawNames.slice(); S.layout.serIdx = S.layout.serIdx.filter((_, i) => keep[i]);
+  }
+  return S.xs.length > 0 && S.names.length > 0;
+}
+function getSeries(ci) {
+  const pairs = [];
+  for (let i = 0; i < S.xs.length; i++) {
+    const xv = S.xs[i], yv = S.ys[ci] ? S.ys[ci][i] : NaN;
+    if (isFinite(xv) && isFinite(yv)) pairs.push([xv, yv]);
+  }
+  pairs.sort((a, b) => a[0] - b[0]);
+  const x = [], y = [];
+  for (const [a, b] of pairs) {
+    if (x.length && a === x[x.length - 1]) { y[y.length - 1] = b; continue; }
+    x.push(a); y.push(b);
+  }
+  return { x, y, name: pretty(S.names[ci] || '') };
+}
+
+/* ---------- lectura de parámetros ---------- */
+const getN = () => Math.max(3, Math.min(15, parseInt(E('nPoly').value) || 8));
+const getM = () => Math.max(3, Math.min(500, parseInt(E('nWin').value) || 30));
+function getXStar(x) {
+  const v = parseFloat(String(E('xstar').value).replace(',', '.'));
+  if (isFinite(v)) return v;
+  const n = x.length; return (x[n - 2] + x[n - 1]) / 2;
+}
+function setCard(id, o) {
+  E('i-' + id).innerHTML = o.info || '';
+  E('n-' + id).innerHTML = o.note || '';
+  E('t-' + id).innerHTML = o.table || '';
+  E('tw-' + id).hidden = !o.table;
+  const cv = E('c-' + id); cv.hidden = !o.chart;
+  if (o.chart) drawChart(cv, o.chart);
+}
+function needMore(id) {
+  setCard(id, { info: '<div class="empty">Se necesitan al menos 3 mediciones para aplicar este método.</div>' });
+}
+
+/* ---------- tarjetas ---------- */
+function renderData(s, col) {
+  if (!s.x.length) { needMore('datos'); return; }
+  const n = s.y.length, mn = Math.min(...s.y), mx = Math.max(...s.y), mean = s.y.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(s.y.reduce((a, b) => a + (b - mean) * (b - mean), 0) / Math.max(1, n - 1));
+  const k = (t, v) => '<div class="kpi">' + t + '<b>' + v + '</b></div>';
+  const trend = n > 1 ? 'Entre x = ' + fmt(s.x[0], 2) + ' y x = ' + fmt(s.x[n - 1], 2) + ' el valor ' +
+    (s.y[n - 1] > s.y[0] ? 'subió' : s.y[n - 1] < s.y[0] ? 'bajó' : 'se mantuvo') + ' de ' + fmt(s.y[0], 2) + ' a ' + fmt(s.y[n - 1], 2) + '.' : '';
+  E('s-datos').textContent = s.name + ' · ' + n + ' puntos · ' + trend;
+  const last = Math.min(15, n), rows = [];
+  for (let i = n - last; i < n; i++) rows.push([fmt(s.x[i], 3), fmt(s.y[i], 3)]);
+  setCard('datos', {
+    info: k('Puntos', n) + k('Último', fmt(s.y[n - 1], 3)) + k('Mínimo', fmt(mn, 3)) + k('Máximo', fmt(mx, 3)) + k('Media', fmt(mean, 3)) + k('Desv. estándar', fmt(sd, 3)),
+    chart: { ylabel: s.name, series: [{ name: s.name, x: s.x, y: s.y, color: col, mode: 'both', fit: true, r: 3 }] },
+    table: tbl(['x', 'y (' + s.name + ')'], rows),
+    note: n > 15 ? 'Tabla: últimos 15 puntos.' : ''
+  });
+}
+function renderLagrange(s, col) {
+  const N = getN(), x = s.x.slice(-N), y = s.y.slice(-N);
+  if (x.length < 3) { needMore('lagrange'); return; }
+  const x0 = x[0], t = x.map(v => v - x0);
+  const lm = Num.lagrangeMonomial(t, y);
+  const P = v => Num.lagrangeEval(t, y, v - x0);
+  const xs = getXStar(x), out = xs < x[0] || xs > x[x.length - 1];
+  const curve = dense(P, x[0], x[x.length - 1], 240);
+  const rows = x.map((xi, i) => [i, fmt(xi, 3), fmt(y[i], 4), fmt(lm.info[i].den, 4), fmt(lm.info[i].w, 6)]);
+  const hist = s.x.length > x.length ? { name: 'Datos anteriores', x: s.x.slice(0, -N), y: s.y.slice(0, -N), color: '#b9c2bc', mode: 'pts', r: 2.5 } : null;
+  setCard('lagrange', {
+    info: '<div>Nodos usados: <b>' + x.length + '</b> (grado ' + (x.length - 1) + '), con x₀ = ' + fmt(x0, 3) + ' y t = x − x₀.</div>' +
+      '<div class="mono">P(t) = ' + polyStr(lm.coef, 't') + '</div>' +
+      '<div>P(x*) con x* = <b>' + fmt(xs, 3) + '</b> → <b>' + fmt(P(xs), 4) + '</b>' + (out ? ' <span style="color:#b45309">(extrapolación: poco confiable)</span>' : '') + '</div>',
+    chart: { ylabel: s.name, marks: [{ x: xs, y: P(xs), color: '#111' }], series: (hist ? [hist] : []).concat([
+      { name: 'Polinomio de Lagrange', x: curve.x, y: curve.y, color: col, mode: 'line', width: 2.4, nohover: true },
+      { name: 'Nodos', x: x, y: y, color: '#111', mode: 'pts', fit: true, r: 4 }]) },
+    table: tbl(['i', 'xᵢ', 'yᵢ', 'Π(xᵢ − xⱼ)', 'wᵢ = yᵢ / Π'], rows),
+    note: x.length > 10 ? 'Con muchos nodos el polinomio puede oscilar entre ellos (fenómeno de Runge). Reduce los puntos o compara con el spline.' : ''
+  });
+}
+function renderNewton(s) {
+  const N = getN(), x = s.x.slice(-N), y = s.y.slice(-N);
+  if (x.length < 3) { needMore('newton'); return; }
+  const x0 = x[0], t = x.map(v => v - x0);
+  const T = Num.dividedDifferences(t, y), c = T.map(r => r[0]);
+  const mono = Num.newtonToMonomial(t, c);
+  const PN = v => Num.newtonEval(t, c, v - x0), PL = v => Num.lagrangeEval(t, y, v - x0);
+  const xs = getXStar(x), out = xs < x[0] || xs > x[x.length - 1];
+  const curve = dense(PN, x[0], x[x.length - 1], 240);
+  let maxd = 0;
+  for (let i = 0; i <= 120; i++) { const v = x[0] + (x[x.length - 1] - x[0]) * i / 120; maxd = Math.max(maxd, Math.abs(PN(v) - PL(v))); }
+  let form = num5(c[0]);
+  for (let k = 1; k < c.length; k++) {
+    let prod = 't';
+    for (let j = 1; j < k; j++) prod += '(t − ' + num5(t[j]) + ')';
+    form += (c[k] < 0 ? ' − ' : ' + ') + num5(Math.abs(c[k])) + '·' + prod;
+  }
+  const heads = ['i', 'xᵢ'];
+  for (let k = 0; k < T.length; k++) heads.push(k === 0 ? 'f[xᵢ]' : 'orden ' + k);
+  const rows = x.map((xi, i) => { const r = [i, fmt(xi, 3)]; for (let k = 0; k < T.length; k++) r.push(i < T[k].length ? fmt(T[k][i], 5) : ''); return r; });
+  setCard('newton', {
+    info: '<div>Forma de Newton en t = x − x₀ (x₀ = ' + fmt(x0, 3) + '):</div><div class="mono">P(t) = ' + form + '</div>' +
+      '<div>Forma expandida:</div><div class="mono">P(t) = ' + polyStr(mono, 't') + '</div>' +
+      '<div>P(x*) con x* = <b>' + fmt(xs, 3) + '</b> → <b>' + fmt(PN(xs), 4) + '</b>' + (out ? ' <span style="color:#b45309">(extrapolación)</span>' : '') + '</div>' +
+      '<div>Comprobación: máx |P<sub>Newton</sub> − P<sub>Lagrange</sub>| = <b>' + fmt(maxd, 4) + '</b> (es el mismo polinomio, único para esos nodos).</div>',
+    chart: { ylabel: s.name, marks: [{ x: xs, y: PN(xs), color: '#111' }], series: [
+      { name: 'Newton', x: curve.x, y: curve.y, color: '#d98200', mode: 'line', width: 2.6, nohover: true },
+      { name: 'Lagrange', x: curve.x, y: curve.x.map(PL), color: '#2563eb', mode: 'line', dash: true, width: 1.8, nohover: true },
+      { name: 'Nodos', x: x, y: y, color: '#111', mode: 'pts', fit: true, r: 4 }] },
+    table: tbl(heads, rows),
+    note: 'Tabla de diferencias divididas: la primera fila de cada columna da los coeficientes de Newton.'
+  });
+}
+function renderSpline(s) {
+  const M = getM(), x = s.x.slice(-M), y = s.y.slice(-M);
+  if (x.length < 3) { needMore('spline'); return; }
+  const sp = Num.makeSpline(x, y);
+  const xs = getXStar(x), out = xs < x[0] || xs > x[x.length - 1];
+  const curve = dense(sp.eval, x[0], x[x.length - 1], Math.min(600, Math.max(120, x.length * 12)));
+  const rows = [];
+  for (let j = 0; j < sp.n; j++) rows.push([j, fmt(x[j], 3) + ' – ' + fmt(x[j + 1], 3), fmt(sp.a[j], 5), fmt(sp.b[j], 5), fmt(sp.c[j], 5), fmt(sp.d[j], 6)]);
+  setCard('spline', {
+    info: '<div>' + x.length + ' puntos, ' + sp.n + ' polinomios cúbicos. S(x*) con x* = <b>' + fmt(xs, 3) + '</b> → <b>' + fmt(sp.eval(xs), 4) + '</b>' + (out ? ' <span style="color:#b45309">(extrapolación)</span>' : '') + '</div>' +
+      '<div>S′(x*) = <b>' + fmt(sp.deriv(xs), 4) + '</b></div>',
+    chart: { ylabel: s.name, marks: [{ x: xs, y: sp.eval(xs), color: '#111' }], series: [
+      { name: 'Spline cúbico natural', x: curve.x, y: curve.y, color: '#c0392b', mode: 'line', width: 2.4, nohover: true },
+      { name: 'Mediciones', x: x, y: y, color: '#111', mode: 'pts', fit: true, r: 3.5 }] },
+    table: tbl(['j', 'intervalo', 'aⱼ', 'bⱼ', 'cⱼ', 'dⱼ'], rows),
+    note: 'Con pocos puntos el spline pasa por todos sin oscilar, a diferencia del polinomio de Lagrange con muchos nodos.'
+  });
+}
+function renderDeriv(s) {
+  const M = getM(), x = s.x.slice(-M), y = s.y.slice(-M);
+  if (x.length < 3) { needMore('deriv'); return; }
+  const D = Num.derivTable(x, y), sp = Num.makeSpline(x, y);
+  const rows = x.map((xi, i) => [fmt(xi, 3), fmt(y[i], 4), fmt(D.fw[i], 4), fmt(D.bw[i], 4), fmt(D.ce[i], 4), fmt(D.d2[i], 4)]);
+  const clean = a => ({ x: x.filter((_, i) => a[i] !== null), y: a.filter(v => v !== null) });
+  const f = clean(D.fw), b = clean(D.bw), c = clean(D.ce);
+  const lastC = c.y.length ? c.y[c.y.length - 1] : NaN, lastB = D.bw[D.bw.length - 1];
+  setCard('deriv', {
+    info: '<div>Tasa de cambio más reciente (atrás): <b>' + fmt(lastB, 4) + '</b> por unidad de x. Derivada central en el último punto interior: <b>' + fmt(lastC, 4) + '</b>.</div>',
+    chart: { ylabel: 'dy/dx de ' + s.name, series: [
+      { name: 'Adelante', x: f.x, y: f.y, color: '#2563eb', mode: 'both', r: 2.5 },
+      { name: 'Atrás', x: b.x, y: b.y, color: '#d98200', mode: 'both', r: 2.5 },
+      { name: 'Central', x: c.x, y: c.y, color: '#1b7f4b', mode: 'both', r: 2.5 },
+      { name: 'Derivada del spline', x: x, y: x.map(sp.deriv), color: '#c0392b', mode: 'line', dash: true, width: 1.6 }] },
+    table: tbl(['x', 'y', "f′ adelante", "f′ atrás", "f′ central", "f″ central"], rows),
+    note: 'La diferencia central es de orden O(h²); adelante y atrás son de orden O(h). En los extremos solo existe un lado.'
+  });
+}
+function renderODE(s) {
+  const M = getM(), x = s.x.slice(-M), y = s.y.slice(-M);
+  if (x.length < 3) { needMore('euler'); return; }
+  const m = Math.max(1, Math.min(50, parseInt(E('sub').value) || 4));
+  const model = E('odemodel').value === 'spl' ? 'spl' : 'lin';
+  const sp = Num.makeSpline(x, y);
+  let f, exact, desc;
+  if (model === 'lin') {
+    const ab = Num.fitLinearODE(x, y), a = ab.a, b = ab.b;
+    f = (xx, yy) => a + b * yy;
+    exact = xx => { const t = xx - x[0]; return Math.abs(b) < 1e-12 ? y[0] + a * t : (y[0] + a / b) * Math.exp(b * t) - a / b; };
+    desc = 'Modelo ajustado por mínimos cuadrados con las derivadas de los datos: <b>y′ = ' + num5(a) + ' + (' + num5(b) + ')·y</b>, y(x₀) = ' + fmt(y[0], 3) + '. «Exacta» es la solución analítica de ese modelo.';
+  } else {
+    f = xx => sp.deriv(xx);
+    exact = xx => sp.eval(xx);
+    desc = 'Se resuelve <b>y′ = S′(x)</b> (pendiente del spline), y(x₀) = ' + fmt(y[0], 3) + '. «Exacta» es el propio spline S(x).';
+  }
+  const sol = Num.odeSolve(f, x, y[0], m), ex = sol.X.map(exact);
+  const idx = sol.nodeIdx;
+  const rows = [], eE = [], eR = [], mE = [], mR = [], mX = [];
+  x.forEach((xi, i) => {
+    const k = idx[i], e = ex[k], u = sol.E[k], r = sol.R[k];
+    eE.push(Math.abs(u - e)); eR.push(Math.abs(r - e)); mE.push(u - y[i]); mR.push(r - y[i]); mX.push(e - y[i]);
+    rows.push([fmt(xi, 3), fmt(y[i], 4), fmt(e, 4), fmt(u, 4), fmt(r, 4), fmt(Math.abs(u - e), 6), fmt(Math.abs(r - e), 8)]);
+  });
+  const rmse = a => Math.sqrt(a.reduce((p, v) => p + v * v, 0) / a.length);
+  const k = (t, v) => '<div class="kpi">' + t + '<b>' + v + '</b></div>';
+  setCard('euler', {
+    info: '<div>' + desc + '</div><div>Paso h = Δx/' + m + ' (m = ' + m + ' subpasos por intervalo).</div>' +
+      '<div class="kpis">' + k('Error máx. Euler vs exacta', fmt(Math.max(...eE), 6)) + k('Error máx. RK4 vs exacta', fmt(Math.max(...eR), 8)) +
+      k('RMSE Euler vs medido', fmt(rmse(mE), 4)) + k('RMSE RK4 vs medido', fmt(rmse(mR), 4)) + k('RMSE exacta vs medido', fmt(rmse(mX), 4)) + '</div>',
+    chart: { ylabel: s.name, series: [
+      { name: 'Exacta', x: sol.X, y: ex, color: '#6b7a72', mode: 'line', dash: true, width: 2, nohover: true },
+      { name: 'Euler', x: sol.X, y: sol.E, color: '#d98200', mode: 'line', width: 2 },
+      { name: 'RK4', x: sol.X, y: sol.R, color: '#2563eb', mode: 'line', width: 2 },
+      { name: 'Mediciones', x: x, y: y, color: '#111', mode: 'pts', fit: true, r: 3.5 }] },
+    table: tbl(['x', 'medido', 'exacta', 'Euler', 'RK4', '|err| Euler', '|err| RK4'], rows),
+    note: 'Aumenta los subpasos (m) y verás que el error de RK4 cae mucho más rápido que el de Euler (orden 4 frente a orden 1).'
+  });
+}
+function renderIntegral(s) {
+  const M = getM(), x = s.x.slice(-M), y = s.y.slice(-M);
+  if (x.length < 3) { needMore('integral'); return; }
+  const sp = Num.makeSpline(x, y), span = x[x.length - 1] - x[0];
+  const ref = sp.cum[sp.n];
+  const tr = Num.trapz(x, y);
+  const u = Num.uniformize(x, y, sp);
+  const s13 = (u.y.length - 1) % 2 === 0 ? Num.simpson13(u.y, u.h) : NaN;
+  const s38 = (u.y.length - 1) % 3 === 0 ? Num.simpson38(u.y, u.h) : NaN;
+  const comp = Num.simpsonComposite(u.y, u.h);
+  const row = (nm, v) => [nm, fmt(v, 4), fmt(v / span, 4), isFinite(v) ? fmt(Math.abs(v - ref), 6) : '—'];
+  const rows = [
+    row('Trapecio compuesto', tr),
+    row('Simpson 1/3 (n par)', s13),
+    row('Simpson 3/8 (n múltiplo de 3)', s38),
+    row('Simpson compuesto (combina 1/3 y 3/8 si hace falta)', comp),
+    row('Spline cúbico (referencia)', ref)
+  ];
+  const cumT = [0];
+  for (let i = 1; i < x.length; i++) cumT.push(cumT[i - 1] + (x[i] - x[i - 1]) * (y[i] + y[i - 1]) / 2);
+  setCard('integral', {
+    info: '<div>Intervalo [' + fmt(x[0], 3) + ', ' + fmt(x[x.length - 1], 3) + '], ' + (x.length - 1) + ' subintervalos. Área (Simpson): <b>' + fmt(comp, 4) + '</b> · valor medio = área/(b − a) = <b>' + fmt(comp / span, 4) + '</b>.</div>',
+    chart: { ylabel: 'Área acumulada de ' + s.name, series: [
+      { name: 'Trapecio acumulado', x: x, y: cumT, color: '#d98200', mode: 'both', r: 2.5 },
+      { name: 'Spline acumulado', x: x, y: sp.cum, color: '#c0392b', mode: 'line', dash: true, width: 1.8 }] },
+    table: tbl(['Método', '∫ y dx', 'Valor medio', '|dif.| vs spline'], rows),
+    note: u.resampled ? 'Los x no están equiespaciados: para Simpson se remuestreó con el spline.' : 'Simpson 1/3 necesita un número par de subintervalos y 3/8 un múltiplo de 3; «—» indica que no aplica con la ventana actual.'
+  });
+}
+
+/* ---------- actualización ---------- */
+function updateTabs() {
+  const key = S.names.join('|'), box = E('tabs');
+  if (S._key !== key) {
+    S._key = key; box.innerHTML = '';
+    S.names.forEach((nm, i) => {
+      const b = document.createElement('button');
+      b.className = 'tab'; b.style.setProperty('--c', COLORS[i % COLORS.length]);
+      b.innerHTML = '<small></small><b>—</b>';
+      b.querySelector('small').textContent = pretty(nm);
+      b.addEventListener('click', () => { S.active = i; updateAll(); });
+      box.appendChild(b);
+    });
+    if (S.active >= S.names.length) S.active = 0;
+  }
+  Array.prototype.forEach.call(box.children, (b, i) => {
+    b.classList.toggle('active', i === S.active);
+    const ys = S.ys[i] || []; let last = NaN;
+    for (let k = ys.length - 1; k >= 0; k--) if (isFinite(ys[k])) { last = ys[k]; break; }
+    b.querySelector('b').textContent = fmt(last, 2);
+  });
+}
+function updateAll() {
+  const has = S.xs.length > 0 && S.names.length > 0;
+  E('empty').hidden = has; E('app').hidden = !has;
+  E('btnFreeze').hidden = !has;
+  if (!has) return;
+  updateTabs();
+  applyMethod();
+  const s = getSeries(S.active), col = COLORS[S.active % COLORS.length];
+  renderData(s, col); renderLagrange(s, col); renderNewton(s); renderSpline(s);
+  renderDeriv(s); renderODE(s); renderIntegral(s);
+  refreshStatus();
+}
+function scheduleUpdate() {
+  if (S.pending || S.frozen) return;
+  S.pending = true;
+  setTimeout(() => { S.pending = false; updateAll(); }, 200);
+}
+function setStatus(txt, live) { E('status').textContent = txt; E('dot').classList.toggle('live', !!live); }
+function refreshStatus() {
+  const base = {
+    none: 'Sin datos todavía',
+    url: 'Auto-CSV activo (' + (E('url').value.trim() || 'datos.csv') + ')',
+    demo: 'Modo demo (datos simulados)',
+    file: 'Archivo CSV cargado'
+  }[S.mode] || 'Datos';
+  const t = S.lastUpdate ? ' · última lectura ' + S.lastUpdate.toLocaleTimeString() : '';
+  setStatus(base + ' · ' + S.xs.length + ' puntos' + t + (S.frozen ? ' · VISTA EN PAUSA' : ''), ['url', 'demo'].indexOf(S.mode) >= 0);
+}
+
+/* ---------- fuentes de datos (CSV automático por URL, archivo y demo) ---------- */
+async function stopLive() {
+  if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  E('btnAutoUrl').classList.remove('on'); E('btnDemo').classList.remove('on'); E('btnUrl').classList.remove('on');
+  E('btnAutoUrl').textContent = 'Auto-leer CSV (URL)'; E('btnDemo').textContent = 'Modo demo'; E('btnUrl').textContent = 'Leer ahora';
+}
+async function loadFile(file) {
+  await stopLive();
+  S.mode = 'file';
+  const text = await file.text();
+  if (!parseCSVText(text)) { setStatus('No pude leer ese CSV. Revisa que tenga encabezado y números.', false); return; }
+  S.lastCsvRaw = text;
+  S.lastUpdate = new Date();
+  updateAll();
+}
+function buildUrlWithCacheBust(rawUrl) {
+  const sep = rawUrl.indexOf('?') >= 0 ? '&' : '?';
+  return rawUrl + sep + '_t=' + Date.now();
+}
+async function pollUrl(forceApply = false) {
+  const url = E('url').value.trim();
+  if (!url) { setStatus('Escribe la URL del CSV en "Fuente automática de datos CSV por URL".', false); return; }
+  try {
+    const r = await fetch(buildUrlWithCacheBust(url), { cache: 'no-store' });
+    if (!r.ok) {
+      if (!S.xs.length) setStatus('Esperando CSV en "' + url + '" (HTTP ' + r.status + ')…', S.mode === 'url');
+      return;
+    }
+    const txt = await r.text();
+    if (!txt.trim()) return;
+    if (forceApply || txt !== S.lastCsvRaw) {
+      if (parseCSVText(txt)) {
+        S.lastCsvRaw = txt;
+        S.lastUpdate = new Date();
+        if (forceApply) updateAll(); else scheduleUpdate();
+      }
+    } else if (S.mode === 'url') {
+      refreshStatus();
+    }
+  } catch (e) {
+    if (!S.xs.length) {
+      setStatus('Aún no se puede leer "' + url + '" (revisa que exista o permisos CORS).', S.mode === 'url');
+    }
+  }
+}
+async function startAutoUrl() {
+  if (!E('url').value.trim()) E('url').value = 'datos.csv';
+  await stopLive();
+  S.mode = 'url';
+  E('btnAutoUrl').classList.add('on');
+  E('btnAutoUrl').textContent = 'Auto-CSV activo';
+  E('btnUrl').textContent = 'Leer ahora';
+  await pollUrl(true);
+  const sec = Math.max(1, parseInt(E('urlSec').value) || 5);
+  S.timer = setInterval(() => pollUrl(false), sec * 1000);
+  refreshStatus();
+}
+function demoRow(n) {
+  const r = () => Math.random() - 0.5;
+  const suelo = Math.max(5, 92 * Math.exp(-0.035 * n) + 8 + r() * 2.2);
+  const lux = Math.max(0, 22000 + 18000 * Math.sin(n / 14) + r() * 1500);
+  const temp = 22 + 4 * Math.sin(n / 18) + r() * 0.6;
+  const hum = 60 - 8 * Math.sin(n / 18) + r() * 2;
+  return [n, suelo, lux, temp, hum].map(v => +v.toFixed(2));
+}
+async function toggleDemo() {
+  if (S.mode === 'demo') { await startAutoUrl(); return; }
+  await stopLive();
+  S.mode = 'demo';
+  resetData({ k: 5, xIdx: 0, serIdx: [1, 2, 3, 4], names: ['humedad_suelo_pct', 'luz_lux', 'temp_c', 'humedad_aire_pct'] });
+  S.layout.xIdx = 0; S.layout.k = 5;
+  for (let n = 1; n <= 6; n++) ingestRow(demoRow(n));
+  S.lastUpdate = new Date();
+  E('btnDemo').classList.add('on'); E('btnDemo').textContent = 'Detener demo';
+  updateAll();
+  S.timer = setInterval(() => { ingestRow(demoRow(S.xs.length + 1)); S.lastUpdate = new Date(); scheduleUpdate(); }, 1000);
+}
+function downloadCSV() {
+  if (!S.xs.length) return;
+  const xHead = S.layout && S.layout.xIdx >= 0 ? 'n' : 'x';
+  const head = [xHead].concat(S.rawNames).join(',');
+  const lines = [head];
+  for (let i = 0; i < S.xs.length; i++) lines.push([S.xs[i]].concat(S.ys.map(a => a[i])).join(','));
+  const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'datos.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function clearAll() {
+  await stopLive();
+  S.layout = null; S.xs = []; S.ys = []; S.names = []; S.rawNames = []; S.lastUpdate = null; S._key = ''; S.lastCsvRaw = ''; S.mode = 'none';
+  setStatus('Sin datos todavía.', false); updateAll();
+}
+
+/* ---------- eventos ---------- */
+E('btnAutoUrl').addEventListener('click', startAutoUrl);
+E('btnUrl').addEventListener('click', () => {
+  if (S.mode !== 'url') startAutoUrl(); else pollUrl(true);
+});
+E('urlSec').addEventListener('change', () => {
+  if (S.mode === 'url') startAutoUrl();
+});
+E('btnFile').addEventListener('click', () => E('file').click());
+E('file').addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ''; });
+E('btnDemo').addEventListener('click', toggleDemo);
+E('btnDl').addEventListener('click', downloadCSV);
+E('btnClear').addEventListener('click', clearAll);
+['nPoly', 'nWin', 'xstar', 'odemodel', 'sub'].forEach(id => { E(id).addEventListener('input', updateAll); E(id).addEventListener('change', updateAll); });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });
+window.addEventListener('resize', () => { if (!E('app').hidden) updateAll(); });
+
+/* ---------- navegación por métodos, pausa, ejemplo y atajos ---------- */
+const SECS = ['datos', 'lagrange', 'newton', 'spline', 'deriv', 'euler', 'integral'];
+const PLAIN = {
+  datos: 'Tus mediciones tal como llegaron en el CSV, con un resumen (mínimo, máximo, media y desviación).',
+  lagrange: 'Construye un polinomio que pasa exactamente por los últimos puntos medidos. Sirve para estimar valores entre una medición y otra.',
+  newton: 'Hace lo mismo que Lagrange, pero ordenando el cálculo en una tabla (diferencias divididas). Debe dar exactamente el mismo polinomio.',
+  spline: 'Une los puntos con curvas suaves por tramos. Es más estable que un polinomio de grado alto porque no oscila.',
+  deriv: 'Calcula qué tan rápido cambia el sensor de una medición a la siguiente (la pendiente). Positivo = sube, negativo = baja.',
+  euler: 'Resuelve una ecuación diferencial paso a paso y compara Euler (simple) con Runge-Kutta 4 (mucho más preciso).',
+  integral: 'Calcula el área bajo la curva con trapecio y Simpson. El valor medio es el área dividida entre el ancho del intervalo.'
+};
+SECS.forEach(id => {
+  const h = E('sec-' + id).querySelector('h2');
+  if (h) h.insertAdjacentHTML('afterend', '<p class="plain">' + PLAIN[id] + '</p>');
+});
+const EXAMPLE_CSV = 'n,humedad_suelo_pct,luz_lux,temp_c,humedad_aire_pct\n1,98.2,15400,23.1,61.0\n2,95.6,16850,23.6,60.2\n3,92.1,18900,24.4,58.9\n4,88.9,21000,25.2,57.1\n5,85.3,23400,26.0,55.6\n6,82.8,24100,26.7,54.3\n7,79.1,23800,27.1,53.8\n8,76.4,21500,26.8,54.9\n9,73.9,19200,26.1,56.4\n10,71.2,16100,25.3,58.0\n11,68.8,12900,24.5,59.6\n12,66.3,9800,23.8,60.9\n';
+function applyMethod() {
+  SECS.forEach(id => { E('sec-' + id).hidden = !(S.method === 'todos' || S.method === id); });
+  Array.prototype.forEach.call(E('mtabs').children, b => b.classList.toggle('active', b.getAttribute('data-m') === S.method));
+}
+function stepMethod(d) {
+  const order = SECS.concat(['todos']);
+  S.method = order[(order.indexOf(S.method) + d + order.length) % order.length];
+  updateAll();
+}
+function stepSensor(d) {
+  if (!S.names.length) return;
+  S.active = (S.active + d + S.names.length) % S.names.length;
+  updateAll();
+}
+async function loadExample() {
+  await stopLive();
+  S.mode = 'file';
+  parseCSVText(EXAMPLE_CSV);
+  S.lastCsvRaw = EXAMPLE_CSV;
+  S.lastUpdate = new Date(); S.method = 'datos'; updateAll();
+}
+Array.prototype.forEach.call(E('mtabs').children, b => b.addEventListener('click', () => {
+  const m = b.getAttribute('data-m');
+  if (m === 'prev') stepMethod(-1); else if (m === 'next') stepMethod(1); else { S.method = m; updateAll(); }
+}));
+E('btnFreeze').addEventListener('click', () => {
+  S.frozen = !S.frozen;
+  E('btnFreeze').textContent = S.frozen ? 'Reanudar vista' : 'Pausar vista';
+  E('btnFreeze').classList.toggle('on', S.frozen);
+  if (S.frozen) refreshStatus(); else updateAll();
+});
+E('bigAutoUrl').addEventListener('click', startAutoUrl);
+E('bigFile').addEventListener('click', () => E('file').click());
+E('bigExample').addEventListener('click', loadExample);
+document.addEventListener('keydown', e => {
+  const t = e.target && e.target.tagName;
+  if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || E('app').hidden) return;
+  if (e.key === 'ArrowRight') { stepMethod(1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { stepMethod(-1); e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { stepSensor(1); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { stepSensor(-1); e.preventDefault(); }
+});
+
+// Arranca automáticamente escuchando la URL del CSV configurado
+startAutoUrl();
+
+window.__app = { S: S, Num: Num, ingestRow: ingestRow, updateAll: updateAll, parseCSVText: parseCSVText, layoutFromHeader: layoutFromHeader };
+})();
+</script>
+</body>
+</html>
